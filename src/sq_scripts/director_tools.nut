@@ -114,7 +114,6 @@ function Dt_SyncAiDisable(enabled) {
 	if (enabled) {
 		if (!g_DtAiDisabled) {
 			try {
-				Debug.Command("set", "enable_cheats 1");
 				Debug.Command("ai_aware_of_player", "0");
 				Debug.Command("ai_forget_player", "");
 			} catch (e) {
@@ -227,7 +226,6 @@ function Dt_Poll() {
 		}
 		if (Engine.ConfigIsDefined("dt_toggle_noclip")) {
 			Debug.Command("unset", "dt_toggle_noclip");
-			Debug.Command("set", "enable_cheats 1");
 			Debug.Command("noclip", "");
 			Dt_Notify("Toggled Noclip");
 		}

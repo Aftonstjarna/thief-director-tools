@@ -7,6 +7,20 @@ if mcm_registry and mcm_registry.register then
             { type = "header", label = "Cheats & Toggles (cam_user.cfg)" },
             {
                 type = "bool",
+                var = "enable_cheats",
+                label = "Enable Cheats",
+                default = 0,
+                desc = "Unlocks Noclip and AI Disable; disables Steam achievements while active.",
+                confirm = {
+                    title = "Enable Cheats?",
+                    message = "Enabling enable_cheats unlocks Noclip and AI Disable, but disables Steam achievements while active.",
+                    confirm_label = "Enable",
+                    cancel_label = "Cancel",
+                    when = "enable"
+                }
+            },
+            {
+                type = "bool",
                 var = "dt_godmode",
                 label = "Godmode",
                 default = 0,
@@ -17,7 +31,7 @@ if mcm_registry and mcm_registry.register then
                 var = "dt_ai_disable",
                 label = "AI Disable (Ignore Player)",
                 default = 0,
-                desc = "Enable cheats + ai_aware_of_player 0 and clear active awareness (disables achievements)."
+                desc = "Keep AIs unaware of the player and clear active awareness (requires Enable Cheats)."
             },
             {
                 type = "bool",
@@ -72,7 +86,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle AI Disable",
                 command = "set dt_toggle_ai 1",
-                desc = "Toggle AI Disable (sets enable_cheats 1; disables achievements)."
+                desc = "Toggle AI Disable (requires Enable Cheats)."
             },
             {
                 type = "bind",
@@ -86,7 +100,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle Noclip",
                 command = "set dt_toggle_noclip 1",
-                desc = "Toggle native noclip (sets enable_cheats 1; disables achievements)."
+                desc = "Toggle native noclip (requires Enable Cheats)."
             },
             {
                 type = "bind",
