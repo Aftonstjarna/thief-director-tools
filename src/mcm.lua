@@ -2,7 +2,7 @@ if mcm_registry and mcm_registry.register then
     mcm_registry.register({
         id = "director_tools",
         title = "Director Tools",
-        subtitle = "Godmode, AI disable, noclip/fly, and superspeed for video capture",
+        subtitle = "Godmode, AI disable/sleep, zero-gravity fly, and superspeed for video capture",
         items = {
             { type = "header", label = "Cheats & Toggles (cam_user.cfg)" },
             {
@@ -10,14 +10,28 @@ if mcm_registry and mcm_registry.register then
                 var = "dt_godmode",
                 label = "Godmode",
                 default = 0,
-                desc = "Restore player HP automatically so you cannot die during captures."
+                desc = "Raise player MAX_HP and HitPoints to 10000 and refill on damage (restores original HP when toggled off)."
             },
             {
                 type = "bool",
                 var = "dt_ai_disable",
                 label = "AI Disable (Ignore Player)",
                 default = 0,
-                desc = "Keep AIs unaware of the player and clear active awareness."
+                desc = "Continuously clear AI alertness and awareness/attack/target links to the player."
+            },
+            {
+                type = "bool",
+                var = "dt_ai_sleep",
+                label = "AI Sleep (Toggle)",
+                default = 0,
+                desc = "Put all AIs to sleep (ai_sleep_all) when enabled and wake them (ai_wake_all) when disabled."
+            },
+            {
+                type = "bool",
+                var = "dt_fly",
+                label = "Fly (Zero Gravity)",
+                default = 0,
+                desc = "Set player gravity to 0.0 via Physics.SetGravity (restores original gravity when disabled)."
             },
             {
                 type = "bool",
@@ -58,28 +72,21 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle AI Disable",
                 command = "set dt_toggle_ai 1",
-                desc = "Toggle AI ignore/disable mid-mission."
+                desc = "Toggle AI Disable (Ignore Player) mid-mission."
             },
             {
                 type = "bind",
                 filter = "kbm",
-                label = "Sleep All AI",
+                label = "Toggle AI Sleep",
                 command = "set dt_toggle_sleep 1",
-                desc = "Trigger Dark Engine ai_sleep_all command."
+                desc = "Toggle AI Sleep (ai_sleep_all / ai_wake_all)."
             },
             {
                 type = "bind",
                 filter = "kbm",
-                label = "Toggle Noclip",
-                command = "set dt_toggle_noclip 1",
-                desc = "Toggle Dark Engine noclip mode."
-            },
-            {
-                type = "bind",
-                filter = "kbm",
-                label = "Toggle Fly",
+                label = "Toggle Fly (Zero Gravity)",
                 command = "set dt_toggle_fly 1",
-                desc = "Toggle Dark Engine fly mode."
+                desc = "Toggle zero-gravity fly mid-mission."
             },
             {
                 type = "bind",
