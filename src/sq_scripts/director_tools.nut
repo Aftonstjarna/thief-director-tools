@@ -1,6 +1,6 @@
 // Director Tools (director_tools.nut)
-// Provides Godmode, AI Disable (Neutral Team), AI Sleep (Toggle), Noclip,
-// Zero Gravity, and Superspeed toggles & hotkeys for video capture and sandbox play.
+// Provides Godmode, AI Disable, AI Sleep (Toggle), Noclip flight, Zero Gravity,
+// and Superspeed toggles & hotkeys for video capture and sandbox play.
 
 if ("g_DtOverlayHandler" in getroottable() && g_DtOverlayHandler != null) {
 	try {
@@ -17,12 +17,20 @@ g_DtOrigHP <- 16;
 g_DtOrigSlayResult <- 0;
 g_DtHadSlayResult <- false;
 g_DtAiDisabled <- false;
-g_DtHadAiTeam <- false;
-g_DtOrigAiTeam <- 0;
+g_DtDisabledAIs <- {};
 g_DtAiSleepActive <- false;
 g_DtNoclipActive <- false;
-g_DtHadCollisionType <- false;
-g_DtOrigCollisionType <- 1;
+g_DtNoclipPos <- vector(0, 0, 0);
+g_DtNoclipLastTime <- 0;
+g_DtNoclipKeys <- {
+	fwd = false,
+	back = false,
+	left = false,
+	right = false,
+	up = false,
+	down = false,
+	boost = false
+};
 g_DtZeroGravActive <- false;
 g_DtZeroGravApplied <- false;
 g_DtOrigGravity <- 1.0;
@@ -117,26 +125,75 @@ function Dt_ClearPlayerAwareness(player) {
 
 function Dt_SyncAiDisable(enabled) {
 	local player = Object.Named("Player");
-	if (player == 0) {
+	if (player == 0 || !Object.Exists(player)) {
 		return;
 	}
 	try {
 		if (enabled) {
 			if (!g_DtAiDisabled) {
-				g_DtHadAiTeam = Property.Possessed(player, "AI_Team");
-				g_DtOrigAiTeam = g_DtHadAiTeam ? Property.Get(player, "AI_Team") : 1;
+				g_DtDisabledAIs = {};
+				local aiArch = Object.Named("AI");
+				if (aiArch != 0) {
+					for (local id = 1; id <= 4096; id++) {
+						if (!Object.Exists(id) || id == player || !Object.InheritsFrom(id, aiArch)) {
+							continue;
+						}
+						try {
+							local hadVision = Property.Possessed(id, "AI_Vision");
+							local hadHearing = Property.Possessed(id, "AI_Hearing");
+							local hadCap = Property.Possessed(id, "AI_AlertCap");
+							g_DtDisabledAIs[id] <- {
+								hadVision = hadVision,
+								origVision = hadVision ? Property.Get(id, "AI_Vision") : 3,
+								hadHearing = hadHearing,
+								origHearing = hadHearing ? Property.Get(id, "AI_Hearing") : 3,
+								hadCap = hadCap,
+								origMax = hadCap ? Property.Get(id, "AI_AlertCap", "Max level") : 3,
+								origMin = hadCap ? Property.Get(id, "AI_AlertCap", "Min level") : 0,
+								origRelax = hadCap ? Property.Get(id, "AI_AlertCap", "Min relax after peak") : 0
+							};
+							Property.Set(id, "AI_Vision", "", 0);
+							Property.Set(id, "AI_Hearing", "", 0);
+							Property.Set(id, "AI_AlertCap", "Max level", 0);
+							Property.Set(id, "AI_AlertCap", "Min level", 0);
+							Property.Set(id, "AI_AlertCap", "Min relax after peak", 0);
+							AI.ClearAlertness(id);
+						} catch (e) {
+							print("[DirectorTools] AI Disable obj " + id + " error: " + e);
+						}
+					}
+				}
 				g_DtAiDisabled = true;
-			}
-			if (!Property.Possessed(player, "AI_Team") || Property.Get(player, "AI_Team") != 0) {
-				Property.Set(player, "AI_Team", "", 0);
 			}
 			Dt_ClearPlayerAwareness(player);
 		} else if (g_DtAiDisabled) {
-			if (g_DtHadAiTeam) {
-				Property.Set(player, "AI_Team", "", g_DtOrigAiTeam);
-			} else if (Property.Possessed(player, "AI_Team")) {
-				Property.Remove(player, "AI_Team");
+			foreach (id, saved in g_DtDisabledAIs) {
+				if (!Object.Exists(id)) {
+					continue;
+				}
+				try {
+					if (saved.hadVision) {
+						Property.Set(id, "AI_Vision", "", saved.origVision);
+					} else if (Property.Possessed(id, "AI_Vision")) {
+						Property.Remove(id, "AI_Vision");
+					}
+					if (saved.hadHearing) {
+						Property.Set(id, "AI_Hearing", "", saved.origHearing);
+					} else if (Property.Possessed(id, "AI_Hearing")) {
+						Property.Remove(id, "AI_Hearing");
+					}
+					if (saved.hadCap) {
+						Property.Set(id, "AI_AlertCap", "Max level", saved.origMax);
+						Property.Set(id, "AI_AlertCap", "Min level", saved.origMin);
+						Property.Set(id, "AI_AlertCap", "Min relax after peak", saved.origRelax);
+					} else if (Property.Possessed(id, "AI_AlertCap")) {
+						Property.Remove(id, "AI_AlertCap");
+					}
+				} catch (e) {
+					print("[DirectorTools] AI Restore obj " + id + " error: " + e);
+				}
 			}
+			g_DtDisabledAIs = {};
 			g_DtAiDisabled = false;
 		}
 	} catch (e) {
@@ -190,32 +247,93 @@ function Dt_SyncGravity(player) {
 	}
 }
 
+function Dt_ResetNoclipKeys() {
+	g_DtNoclipKeys.fwd = false;
+	g_DtNoclipKeys.back = false;
+	g_DtNoclipKeys.left = false;
+	g_DtNoclipKeys.right = false;
+	g_DtNoclipKeys.up = false;
+	g_DtNoclipKeys.down = false;
+	g_DtNoclipKeys.boost = false;
+}
+
 function Dt_SyncNoclip(enabled) {
 	local player = Object.Named("Player");
-	if (player == 0) {
+	if (player == 0 || !Object.Exists(player)) {
 		return;
 	}
 	try {
 		if (enabled) {
 			if (!g_DtNoclipActive) {
-				g_DtHadCollisionType = Property.Possessed(player, "CollisionType");
-				g_DtOrigCollisionType = g_DtHadCollisionType ? Property.Get(player, "CollisionType") : 1;
 				g_DtNoclipActive = true;
-			}
-			if (!Property.Possessed(player, "CollisionType") || Property.Get(player, "CollisionType") != 0) {
-				Property.Set(player, "CollisionType", "", 0);
+				g_DtNoclipPos = Object.Position(player);
+				g_DtNoclipLastTime = Engine.SimTime();
+				Dt_ResetNoclipKeys();
+				try {
+					Physics.SetVelocity(player, vector(0, 0, 0));
+				} catch (e) {
+				}
 			}
 		} else if (g_DtNoclipActive) {
-			if (g_DtHadCollisionType) {
-				Property.Set(player, "CollisionType", "", g_DtOrigCollisionType);
-			} else if (Property.Possessed(player, "CollisionType")) {
-				Property.Remove(player, "CollisionType");
-			}
 			g_DtNoclipActive = false;
+			Dt_ResetNoclipKeys();
 		}
 		Dt_SyncGravity(player);
 	} catch (e) {
 		print("[DirectorTools] Noclip error: " + e);
+	}
+}
+
+function Dt_StepNoclip() {
+	if (!g_DtNoclipActive) {
+		return;
+	}
+	local player = Object.Named("Player");
+	if (player == 0 || !Object.Exists(player) || Engine.SimTime() <= 0) {
+		return;
+	}
+	local now = Engine.SimTime();
+	local dt = (now - g_DtNoclipLastTime) / 1000.0;
+	g_DtNoclipLastTime = now;
+	if (dt < 0.0) dt = 0.0;
+	if (dt > 0.05) dt = 0.05;
+
+	local facing = Camera.GetFacing();
+	local deg2rad = 3.141592653589793 / 180.0;
+	local pitch = facing.y * deg2rad;
+	local yaw = facing.z * deg2rad;
+	local forward = vector(
+		cos(pitch) * cos(yaw),
+		cos(pitch) * sin(yaw),
+		-sin(pitch)
+	);
+	local right = forward.Cross(vector(0, 0, 1));
+	if (right.Length() > 0.0001) {
+		right = right.GetNormalized();
+	}
+	local up = vector(0, 0, 1);
+
+	local move = vector(0, 0, 0);
+	if (g_DtNoclipKeys.fwd) move = move + forward;
+	if (g_DtNoclipKeys.back) move = move - forward;
+	if (g_DtNoclipKeys.right) move = move + right;
+	if (g_DtNoclipKeys.left) move = move - right;
+	if (g_DtNoclipKeys.up) move = move + up;
+	if (g_DtNoclipKeys.down) move = move - up;
+
+	if (move.Length() > 0.001) {
+		move = move.GetNormalized();
+		local speed = g_DtNoclipKeys.boost ? 45.0 : 18.0;
+		if (g_DtSpeedActive && g_DtAppliedSpeedMult > 1.0) {
+			speed *= g_DtAppliedSpeedMult;
+		}
+		g_DtNoclipPos = g_DtNoclipPos + (move * (speed * dt));
+	}
+
+	Object.Teleport(player, g_DtNoclipPos, Object.Facing(player));
+	try {
+		Physics.SetVelocity(player, vector(0, 0, 0));
+	} catch (e) {
 	}
 }
 
@@ -373,6 +491,46 @@ class DirectorTools extends SqRootScript {
 class DirectorToolsOverlay extends IDarkOverlayHandler {
 	function DrawHUD() {
 		Dt_Poll();
+		if (g_DtNoclipActive) {
+			Dt_StepNoclip();
+		}
+	}
+
+	function HandleKey(ch, keycode) {
+		if (!g_DtNoclipActive) {
+			return false;
+		}
+		local isDown = (keycode & KB_FLAG_DOWN) != 0;
+		local code = keycode & ~KB_FLAG_DOWN;
+		if (ch == 'w' || ch == 'W' || code == 17) {
+			g_DtNoclipKeys.fwd = isDown;
+			return true;
+		}
+		if (ch == 's' || ch == 'S' || code == 31) {
+			g_DtNoclipKeys.back = isDown;
+			return true;
+		}
+		if (ch == 'a' || ch == 'A' || code == 30) {
+			g_DtNoclipKeys.left = isDown;
+			return true;
+		}
+		if (ch == 'd' || ch == 'D' || code == 32) {
+			g_DtNoclipKeys.right = isDown;
+			return true;
+		}
+		if (ch == ' ' || code == 57) {
+			g_DtNoclipKeys.up = isDown;
+			return true;
+		}
+		if (ch == 'c' || ch == 'C' || code == 46 || code == 29 || code == 157) {
+			g_DtNoclipKeys.down = isDown;
+			return true;
+		}
+		if (code == 42 || code == 54) {
+			g_DtNoclipKeys.boost = isDown;
+			return true;
+		}
+		return false;
 	}
 }
 

@@ -40,9 +40,9 @@ your Saved Games config folder (one per line, space-separated):
 | Setting | Default | Description |
 |---|---|---|
 | `dt_godmode <0\|1>` | `0` | Set `SlayResult` to no-effect (`3`), raise `MAX_HP` and `HitPoints` to `10000`, and refill on damage (restores original values when disabled). |
-| `dt_ai_disable <0\|1>` | `0` | Set player `AI_Team` to Neutral (`0`) and clear active AI awareness, attack, and target links (restores original team when disabled). |
+| `dt_ai_disable <0\|1>` | `0` | Blind and deafen all AIs (`AI_Vision` / `AI_Hearing` `0`), cap `AI_AlertCap` to `0`, and clear active AI awareness links (restores original AI properties when disabled). |
 | `dt_ai_sleep <0\|1>` | `0` | Put all AIs to sleep (`ai_sleep_all`) when `1` and wake them (`ai_wake_all`) when `0`. |
-| `dt_noclip <0\|1>` | `0` | Set player `CollisionType` to `0` and gravity to `0.0` (restores collision and gravity when disabled). |
+| `dt_noclip <0\|1>` | `0` | Free-flight noclip through walls, floors, and ceilings in camera direction (`WASD` fly, `Space` up, `C`/`Ctrl` down, `Shift` fast). |
 | `dt_zero_grav <0\|1>` | `0` | Set player gravity to `0.0` via `Physics.SetGravity` while keeping world collisions. |
 | `dt_speed_enabled <0\|1>` | `0` | Apply the Superspeed movement multiplier. |
 | `dt_speed_mult <100..500>` | `200` | Movement speed percentage when Superspeed is active (`200` = `2.0x`). |
@@ -54,9 +54,9 @@ Add any desired bindings to `user.bnd`:
 
 ```text
 bind <key> "set dt_toggle_god 1"       ; Toggle Godmode
-bind <key> "set dt_toggle_ai 1"        ; Toggle AI Disable (Neutral Team)
+bind <key> "set dt_toggle_ai 1"        ; Toggle AI Disable
 bind <key> "set dt_toggle_sleep 1"     ; Toggle AI Sleep
-bind <key> "set dt_toggle_noclip 1"    ; Toggle Noclip
+bind <key> "set dt_toggle_noclip 1"    ; Toggle Noclip (Free Flight)
 bind <key> "set dt_toggle_zerograv 1"  ; Toggle Zero Gravity
 bind <key> "set dt_toggle_speed 1"     ; Toggle Superspeed
 ```

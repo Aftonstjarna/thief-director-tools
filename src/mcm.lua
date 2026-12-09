@@ -15,9 +15,9 @@ if mcm_registry and mcm_registry.register then
             {
                 type = "bool",
                 var = "dt_ai_disable",
-                label = "AI Disable (Neutral Team)",
+                label = "AI Disable",
                 default = 0,
-                desc = "Set player AI_Team to Neutral (0) and clear active AI awareness, attack, and target links."
+                desc = "Blind and deafen all AIs, cap their alertness to 0, and clear player awareness links (restores on disable)."
             },
             {
                 type = "bool",
@@ -29,9 +29,9 @@ if mcm_registry and mcm_registry.register then
             {
                 type = "bool",
                 var = "dt_noclip",
-                label = "Noclip (No Collision + Zero Gravity)",
+                label = "Noclip (Free Flight)",
                 default = 0,
-                desc = "Set player CollisionType to 0 and gravity to 0.0 (restores collision and gravity when disabled)."
+                desc = "Fly through walls, floors, and ceilings in camera direction (WASD fly, Space up, C/Ctrl down, Shift fast)."
             },
             {
                 type = "bool",
@@ -79,7 +79,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle AI Disable",
                 command = "set dt_toggle_ai 1",
-                desc = "Toggle AI Disable (Neutral Team) mid-mission."
+                desc = "Toggle AI Disable mid-mission."
             },
             {
                 type = "bind",
@@ -93,7 +93,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle Noclip",
                 command = "set dt_toggle_noclip 1",
-                desc = "Toggle Noclip (no collision + zero gravity) mid-mission."
+                desc = "Toggle Noclip free flight mid-mission (WASD fly, Space up, C/Ctrl down, Shift fast)."
             },
             {
                 type = "bind",
