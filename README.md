@@ -2,9 +2,9 @@
 
 **Author:** Aftonstjarna
 
-Adds video capture and sandbox toggles (**Godmode**, **AI Disable**, **AI Sleep (Toggle)**, **Fly (Zero Gravity)**, and **Superspeed**) for *Thief: The Dark Project Remastered* without Cheat Engine or memory hooks, with built-in **[Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)** support.
+Adds video capture and sandbox toggles (**Godmode**, **AI Disable**, **AI Sleep (Toggle)**, **Noclip**, **Zero Gravity**, and **Superspeed**) for *Thief: The Dark Project Remastered* without Cheat Engine or memory hooks, with built-in **[Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)** support.
 
-All options default to **Off** and only take effect while enabled.
+All options default to **Off** and only take effect while enabled. Note that **Noclip** and **AI Disable** set `enable_cheats 1` when activated, which disables Steam achievements for that session.
 
 ## Installation
 
@@ -39,10 +39,10 @@ your Saved Games config folder (one per line, space-separated):
 
 | Setting | Default | Description |
 |---|---|---|
-| `dt_godmode <0\|1>` | `0` | Raise `MAX_HP` and `HitPoints` to `10000` and refill on damage (restores original values when disabled). |
-| `dt_ai_disable <0\|1>` | `0` | Continuously clear AI alertness and destroy awareness/attack/target links targeting the player. |
+| `dt_godmode <0\|1>` | `0` | Set `SlayResult` to no-effect (`3`), raise `MAX_HP` and `HitPoints` to `10000`, and refill on damage (restores original values when disabled). |
+| `dt_ai_disable <0\|1>` | `0` | Enable cheats (`enable_cheats 1`), set `ai_aware_of_player 0` + `ai_forget_player`, and clear active awareness (disables achievements). |
 | `dt_ai_sleep <0\|1>` | `0` | Put all AIs to sleep (`ai_sleep_all`) when `1` and wake them (`ai_wake_all`) when `0`. |
-| `dt_fly <0\|1>` | `0` | Set player gravity to `0.0` via `Physics.SetGravity` (restores original gravity when disabled). |
+| `dt_zero_grav <0\|1>` | `0` | Set player gravity to `0.0` via `Physics.SetGravity` (restores original gravity when disabled). |
 | `dt_speed_enabled <0\|1>` | `0` | Apply the Superspeed movement multiplier. |
 | `dt_speed_mult <100..500>` | `200` | Movement speed percentage when Superspeed is active (`200` = `2.0x`). |
 | `dt_notify <0\|1>` | `1` | Show brief `[Director] ...` HUD messages when using hotkeys. |
@@ -52,17 +52,18 @@ your Saved Games config folder (one per line, space-separated):
 Add any desired bindings to `user.bnd`:
 
 ```text
-bind <key> "set dt_toggle_god 1"     ; Toggle Godmode
-bind <key> "set dt_toggle_ai 1"      ; Toggle AI Disable (Ignore Player)
-bind <key> "set dt_toggle_sleep 1"   ; Toggle AI Sleep
-bind <key> "set dt_toggle_fly 1"     ; Toggle Fly (Zero Gravity)
-bind <key> "set dt_toggle_speed 1"   ; Toggle Superspeed
+bind <key> "set dt_toggle_god 1"       ; Toggle Godmode
+bind <key> "set dt_toggle_ai 1"        ; Toggle AI Disable (sets enable_cheats 1)
+bind <key> "set dt_toggle_sleep 1"     ; Toggle AI Sleep
+bind <key> "set dt_toggle_noclip 1"    ; Toggle Noclip (sets enable_cheats 1)
+bind <key> "set dt_toggle_zerograv 1"  ; Toggle Zero Gravity
+bind <key> "set dt_toggle_speed 1"     ; Toggle Superspeed
 ```
 
 ## Changelog
 
 ### v1.0.0
-- Initial release: standalone `.kpf` video/sandbox toolkit featuring Godmode (`MAX_HP`/`HitPoints` 10000 + refill), AI Disable (continuous alertness + link clear), AI Sleep toggle (`ai_sleep_all` / `ai_wake_all`), Fly (zero-gravity via `Physics.SetGravity`), configurable Superspeed (`100%`–`500%`), optional HUD notices, and built-in Mod Configuration Menu (MCM) registration.
+- Initial release: standalone `.kpf` video/sandbox toolkit featuring Godmode (`SlayResult 3` + `MAX_HP`/`HitPoints` 10000 + damage refill), AI Disable (`enable_cheats 1` + `ai_aware_of_player 0`), AI Sleep toggle (`ai_sleep_all` / `ai_wake_all`), native Noclip (`enable_cheats 1` + `noclip`), Zero Gravity (`Physics.SetGravity`), configurable Superspeed (`100%`–`500%`), optional HUD notices, and built-in Mod Configuration Menu (MCM) registration.
 
 ## AI Notice
 

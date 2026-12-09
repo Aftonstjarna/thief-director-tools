@@ -1,7 +1,6 @@
 // Director Tools (director_tools.nut)
-// Provides Godmode, AI Disable (Ignore Player), AI Sleep (Toggle),
-// Fly (Zero Gravity), and Superspeed toggles & hotkeys for video capture
-// and sandbox play.
+// Provides Godmode, AI Disable, AI Sleep (Toggle), Noclip, Zero Gravity, and
+// Superspeed toggles & hotkeys for video capture and sandbox play.
 
 if ("g_DtOverlayHandler" in getroottable() && g_DtOverlayHandler != null) {
 	try {
@@ -15,8 +14,11 @@ g_DtPollTimer <- null;
 g_DtGodActive <- false;
 g_DtOrigMaxHP <- 16;
 g_DtOrigHP <- 16;
+g_DtOrigSlayResult <- 0;
+g_DtHadSlayResult <- false;
+g_DtAiDisabled <- false;
 g_DtAiSleepActive <- false;
-g_DtFlyActive <- false;
+g_DtZeroGravActive <- false;
 g_DtOrigGravity <- 1.0;
 g_DtSpeedActive <- false;
 g_DtAppliedSpeedMult <- 0.0;
@@ -55,7 +57,12 @@ function Dt_SyncGodmode(enabled) {
 				if (origHp <= 0) origHp = origMax;
 				g_DtOrigMaxHP = origMax;
 				g_DtOrigHP = origHp;
+				g_DtHadSlayResult = Property.Possessed(player, "SlayResult");
+				g_DtOrigSlayResult = g_DtHadSlayResult ? Property.Get(player, "SlayResult") : 0;
 				g_DtGodActive = true;
+			}
+			if (!Property.Possessed(player, "SlayResult") || Property.Get(player, "SlayResult") != 3) {
+				Property.Set(player, "SlayResult", 3);
 			}
 			if (!Property.Possessed(player, "MAX_HP") || Property.Get(player, "MAX_HP") < 10000) {
 				Property.Set(player, "MAX_HP", 10000);
@@ -64,6 +71,11 @@ function Dt_SyncGodmode(enabled) {
 				Property.Set(player, "HitPoints", 10000);
 			}
 		} else if (g_DtGodActive) {
+			if (g_DtHadSlayResult) {
+				Property.Set(player, "SlayResult", g_DtOrigSlayResult);
+			} else if (Property.Possessed(player, "SlayResult")) {
+				Property.Remove(player, "SlayResult");
+			}
 			Property.Set(player, "MAX_HP", g_DtOrigMaxHP);
 			Property.Set(player, "HitPoints", g_DtOrigHP);
 			g_DtGodActive = false;
@@ -72,10 +84,7 @@ function Dt_SyncGodmode(enabled) {
 	}
 }
 
-function Dt_TickAiDisable(enabled) {
-	if (!enabled) {
-		return;
-	}
+function Dt_ClearPlayerAwareness() {
 	local player = Object.Named("Player");
 	if (player == 0) {
 		return;
@@ -101,6 +110,27 @@ function Dt_TickAiDisable(enabled) {
 	}
 }
 
+function Dt_SyncAiDisable(enabled) {
+	if (enabled) {
+		if (!g_DtAiDisabled) {
+			try {
+				Debug.Command("set", "enable_cheats 1");
+				Debug.Command("ai_aware_of_player", "0");
+				Debug.Command("ai_forget_player", "");
+			} catch (e) {
+			}
+			g_DtAiDisabled = true;
+		}
+		Dt_ClearPlayerAwareness();
+	} else if (g_DtAiDisabled) {
+		try {
+			Debug.Command("ai_aware_of_player", "1");
+		} catch (e) {
+		}
+		g_DtAiDisabled = false;
+	}
+}
+
 function Dt_SyncAiSleep(enabled) {
 	if (enabled) {
 		if (!g_DtAiSleepActive) {
@@ -119,13 +149,13 @@ function Dt_SyncAiSleep(enabled) {
 	}
 }
 
-function Dt_SyncFly(enabled) {
+function Dt_SyncZeroGrav(enabled) {
 	local player = Object.Named("Player");
 	if (player == 0) {
 		return;
 	}
 	if (enabled) {
-		if (!g_DtFlyActive) {
+		if (!g_DtZeroGravActive) {
 			try {
 				g_DtOrigGravity = Physics.GetGravity(player);
 			} catch (e) {
@@ -133,16 +163,16 @@ function Dt_SyncFly(enabled) {
 			}
 			try {
 				Physics.SetGravity(player, 0.0);
-				g_DtFlyActive = true;
+				g_DtZeroGravActive = true;
 			} catch (e) {
 			}
 		}
-	} else if (g_DtFlyActive) {
+	} else if (g_DtZeroGravActive) {
 		try {
 			Physics.SetGravity(player, g_DtOrigGravity);
 		} catch (e) {
 		}
-		g_DtFlyActive = false;
+		g_DtZeroGravActive = false;
 	}
 }
 
@@ -195,9 +225,15 @@ function Dt_Poll() {
 			Debug.Command("unset", "dt_toggle_sleep");
 			Dt_ToggleBoolVar("dt_ai_sleep", "AI Sleep");
 		}
-		if (Engine.ConfigIsDefined("dt_toggle_fly")) {
-			Debug.Command("unset", "dt_toggle_fly");
-			Dt_ToggleBoolVar("dt_fly", "Fly (Zero Gravity)");
+		if (Engine.ConfigIsDefined("dt_toggle_noclip")) {
+			Debug.Command("unset", "dt_toggle_noclip");
+			Debug.Command("set", "enable_cheats 1");
+			Debug.Command("noclip", "");
+			Dt_Notify("Toggled Noclip");
+		}
+		if (Engine.ConfigIsDefined("dt_toggle_zerograv")) {
+			Debug.Command("unset", "dt_toggle_zerograv");
+			Dt_ToggleBoolVar("dt_zero_grav", "Zero Gravity");
 		}
 		if (Engine.ConfigIsDefined("dt_toggle_speed")) {
 			Debug.Command("unset", "dt_toggle_speed");
@@ -205,9 +241,9 @@ function Dt_Poll() {
 		}
 
 		Dt_SyncGodmode(Dt_GetConfigInt("dt_godmode", 0) != 0);
-		Dt_TickAiDisable(Dt_GetConfigInt("dt_ai_disable", 0) != 0);
+		Dt_SyncAiDisable(Dt_GetConfigInt("dt_ai_disable", 0) != 0);
 		Dt_SyncAiSleep(Dt_GetConfigInt("dt_ai_sleep", 0) != 0);
-		Dt_SyncFly(Dt_GetConfigInt("dt_fly", 0) != 0);
+		Dt_SyncZeroGrav(Dt_GetConfigInt("dt_zero_grav", 0) != 0);
 		Dt_SyncSpeed();
 	} catch (e) {
 		print("[DirectorTools] Poll error: " + e);
@@ -258,8 +294,9 @@ class DirectorTools extends SqRootScript {
 			g_DtPollTimer = null;
 		}
 		Dt_SyncGodmode(false);
+		Dt_SyncAiDisable(false);
 		Dt_SyncAiSleep(false);
-		Dt_SyncFly(false);
+		Dt_SyncZeroGrav(false);
 		if (g_DtSpeedActive) {
 			try {
 				DrkInv.RemoveSpeedControl("DirectorToolsSpeed");

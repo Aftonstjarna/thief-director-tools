@@ -2,7 +2,7 @@ if mcm_registry and mcm_registry.register then
     mcm_registry.register({
         id = "director_tools",
         title = "Director Tools",
-        subtitle = "Godmode, AI disable/sleep, zero-gravity fly, and superspeed for video capture",
+        subtitle = "Godmode, AI disable/sleep, noclip, zero gravity, and superspeed for video capture",
         items = {
             { type = "header", label = "Cheats & Toggles (cam_user.cfg)" },
             {
@@ -10,14 +10,14 @@ if mcm_registry and mcm_registry.register then
                 var = "dt_godmode",
                 label = "Godmode",
                 default = 0,
-                desc = "Raise player MAX_HP and HitPoints to 10000 and refill on damage (restores original HP when toggled off)."
+                desc = "Set SlayResult to no-effect, raise MAX_HP and HitPoints to 10000, and refill on damage."
             },
             {
                 type = "bool",
                 var = "dt_ai_disable",
                 label = "AI Disable (Ignore Player)",
                 default = 0,
-                desc = "Continuously clear AI alertness and awareness/attack/target links to the player."
+                desc = "Enable cheats + ai_aware_of_player 0 and clear active awareness (disables achievements)."
             },
             {
                 type = "bool",
@@ -28,8 +28,8 @@ if mcm_registry and mcm_registry.register then
             },
             {
                 type = "bool",
-                var = "dt_fly",
-                label = "Fly (Zero Gravity)",
+                var = "dt_zero_grav",
+                label = "Zero Gravity",
                 default = 0,
                 desc = "Set player gravity to 0.0 via Physics.SetGravity (restores original gravity when disabled)."
             },
@@ -72,7 +72,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle AI Disable",
                 command = "set dt_toggle_ai 1",
-                desc = "Toggle AI Disable (Ignore Player) mid-mission."
+                desc = "Toggle AI Disable (sets enable_cheats 1; disables achievements)."
             },
             {
                 type = "bind",
@@ -84,9 +84,16 @@ if mcm_registry and mcm_registry.register then
             {
                 type = "bind",
                 filter = "kbm",
-                label = "Toggle Fly (Zero Gravity)",
-                command = "set dt_toggle_fly 1",
-                desc = "Toggle zero-gravity fly mid-mission."
+                label = "Toggle Noclip",
+                command = "set dt_toggle_noclip 1",
+                desc = "Toggle native noclip (sets enable_cheats 1; disables achievements)."
+            },
+            {
+                type = "bind",
+                filter = "kbm",
+                label = "Toggle Zero Gravity",
+                command = "set dt_toggle_zerograv 1",
+                desc = "Toggle Zero Gravity mid-mission."
             },
             {
                 type = "bind",
