@@ -1,6 +1,6 @@
 // Director Tools (director_tools.nut)
-// Provides Godmode, AI Disable, AI Sleep (Toggle), Noclip, Zero Gravity, and
-// Superspeed toggles & hotkeys for video capture and sandbox play.
+// Provides Godmode, AI Disable (Neutral Team), AI Sleep (Toggle), Noclip,
+// Zero Gravity, and Superspeed toggles & hotkeys for video capture and sandbox play.
 
 if ("g_DtOverlayHandler" in getroottable() && g_DtOverlayHandler != null) {
 	try {
@@ -17,8 +17,14 @@ g_DtOrigHP <- 16;
 g_DtOrigSlayResult <- 0;
 g_DtHadSlayResult <- false;
 g_DtAiDisabled <- false;
+g_DtHadAiTeam <- false;
+g_DtOrigAiTeam <- 0;
 g_DtAiSleepActive <- false;
+g_DtNoclipActive <- false;
+g_DtHadCollisionType <- false;
+g_DtOrigCollisionType <- 1;
 g_DtZeroGravActive <- false;
+g_DtZeroGravApplied <- false;
 g_DtOrigGravity <- 1.0;
 g_DtSpeedActive <- false;
 g_DtAppliedSpeedMult <- 0.0;
@@ -40,6 +46,7 @@ function Dt_Notify(msg) {
 	try {
 		DarkUI.TextMessage("[Director] " + msg, 0, 2000);
 	} catch (e) {
+		print("[DirectorTools] TextMessage error: " + e);
 	}
 }
 
@@ -62,33 +69,30 @@ function Dt_SyncGodmode(enabled) {
 				g_DtGodActive = true;
 			}
 			if (!Property.Possessed(player, "SlayResult") || Property.Get(player, "SlayResult") != 3) {
-				Property.Set(player, "SlayResult", 3);
+				Property.Set(player, "SlayResult", "", 3);
 			}
 			if (!Property.Possessed(player, "MAX_HP") || Property.Get(player, "MAX_HP") < 10000) {
-				Property.Set(player, "MAX_HP", 10000);
+				Property.Set(player, "MAX_HP", "", 10000);
 			}
 			if (!Property.Possessed(player, "HitPoints") || Property.Get(player, "HitPoints") < 10000) {
-				Property.Set(player, "HitPoints", 10000);
+				Property.Set(player, "HitPoints", "", 10000);
 			}
 		} else if (g_DtGodActive) {
 			if (g_DtHadSlayResult) {
-				Property.Set(player, "SlayResult", g_DtOrigSlayResult);
+				Property.Set(player, "SlayResult", "", g_DtOrigSlayResult);
 			} else if (Property.Possessed(player, "SlayResult")) {
 				Property.Remove(player, "SlayResult");
 			}
-			Property.Set(player, "MAX_HP", g_DtOrigMaxHP);
-			Property.Set(player, "HitPoints", g_DtOrigHP);
+			Property.Set(player, "MAX_HP", "", g_DtOrigMaxHP);
+			Property.Set(player, "HitPoints", "", g_DtOrigHP);
 			g_DtGodActive = false;
 		}
 	} catch (e) {
+		print("[DirectorTools] Godmode error: " + e);
 	}
 }
 
-function Dt_ClearPlayerAwareness() {
-	local player = Object.Named("Player");
-	if (player == 0) {
-		return;
-	}
+function Dt_ClearPlayerAwareness(player) {
 	local linkTypes = ["AIAwareness", "AIAttack", "AITarget"];
 	foreach (lt in linkTypes) {
 		try {
@@ -106,27 +110,37 @@ function Dt_ClearPlayerAwareness() {
 				}
 			}
 		} catch (e) {
+			print("[DirectorTools] ClearAwareness error (" + lt + "): " + e);
 		}
 	}
 }
 
 function Dt_SyncAiDisable(enabled) {
-	if (enabled) {
-		if (!g_DtAiDisabled) {
-			try {
-				Debug.Command("ai_aware_of_player", "0");
-				Debug.Command("ai_forget_player", "");
-			} catch (e) {
+	local player = Object.Named("Player");
+	if (player == 0) {
+		return;
+	}
+	try {
+		if (enabled) {
+			if (!g_DtAiDisabled) {
+				g_DtHadAiTeam = Property.Possessed(player, "AI_Team");
+				g_DtOrigAiTeam = g_DtHadAiTeam ? Property.Get(player, "AI_Team") : 1;
+				g_DtAiDisabled = true;
 			}
-			g_DtAiDisabled = true;
+			if (!Property.Possessed(player, "AI_Team") || Property.Get(player, "AI_Team") != 0) {
+				Property.Set(player, "AI_Team", "", 0);
+			}
+			Dt_ClearPlayerAwareness(player);
+		} else if (g_DtAiDisabled) {
+			if (g_DtHadAiTeam) {
+				Property.Set(player, "AI_Team", "", g_DtOrigAiTeam);
+			} else if (Property.Possessed(player, "AI_Team")) {
+				Property.Remove(player, "AI_Team");
+			}
+			g_DtAiDisabled = false;
 		}
-		Dt_ClearPlayerAwareness();
-	} else if (g_DtAiDisabled) {
-		try {
-			Debug.Command("ai_aware_of_player", "1");
-		} catch (e) {
-		}
-		g_DtAiDisabled = false;
+	} catch (e) {
+		print("[DirectorTools] AI Disable error: " + e);
 	}
 }
 
@@ -137,14 +151,71 @@ function Dt_SyncAiSleep(enabled) {
 				Debug.Command("ai_sleep_all", "");
 				g_DtAiSleepActive = true;
 			} catch (e) {
+				print("[DirectorTools] ai_sleep_all error: " + e);
 			}
 		}
 	} else if (g_DtAiSleepActive) {
 		try {
 			Debug.Command("ai_wake_all", "");
 		} catch (e) {
+			print("[DirectorTools] ai_wake_all error: " + e);
 		}
 		g_DtAiSleepActive = false;
+	}
+}
+
+function Dt_SyncGravity(player) {
+	local wantZeroGrav = (g_DtZeroGravActive || g_DtNoclipActive);
+	if (wantZeroGrav) {
+		if (!g_DtZeroGravApplied) {
+			try {
+				g_DtOrigGravity = Physics.GetGravity(player);
+			} catch (e) {
+				g_DtOrigGravity = 1.0;
+			}
+			try {
+				Physics.SetGravity(player, 0.0);
+				g_DtZeroGravApplied = true;
+			} catch (e) {
+				print("[DirectorTools] SetGravity(0) error: " + e);
+			}
+		}
+	} else if (g_DtZeroGravApplied) {
+		try {
+			Physics.SetGravity(player, g_DtOrigGravity);
+		} catch (e) {
+			print("[DirectorTools] Restore SetGravity error: " + e);
+		}
+		g_DtZeroGravApplied = false;
+	}
+}
+
+function Dt_SyncNoclip(enabled) {
+	local player = Object.Named("Player");
+	if (player == 0) {
+		return;
+	}
+	try {
+		if (enabled) {
+			if (!g_DtNoclipActive) {
+				g_DtHadCollisionType = Property.Possessed(player, "CollisionType");
+				g_DtOrigCollisionType = g_DtHadCollisionType ? Property.Get(player, "CollisionType") : 1;
+				g_DtNoclipActive = true;
+			}
+			if (!Property.Possessed(player, "CollisionType") || Property.Get(player, "CollisionType") != 0) {
+				Property.Set(player, "CollisionType", "", 0);
+			}
+		} else if (g_DtNoclipActive) {
+			if (g_DtHadCollisionType) {
+				Property.Set(player, "CollisionType", "", g_DtOrigCollisionType);
+			} else if (Property.Possessed(player, "CollisionType")) {
+				Property.Remove(player, "CollisionType");
+			}
+			g_DtNoclipActive = false;
+		}
+		Dt_SyncGravity(player);
+	} catch (e) {
+		print("[DirectorTools] Noclip error: " + e);
 	}
 }
 
@@ -153,26 +224,8 @@ function Dt_SyncZeroGrav(enabled) {
 	if (player == 0) {
 		return;
 	}
-	if (enabled) {
-		if (!g_DtZeroGravActive) {
-			try {
-				g_DtOrigGravity = Physics.GetGravity(player);
-			} catch (e) {
-				g_DtOrigGravity = 1.0;
-			}
-			try {
-				Physics.SetGravity(player, 0.0);
-				g_DtZeroGravActive = true;
-			} catch (e) {
-			}
-		}
-	} else if (g_DtZeroGravActive) {
-		try {
-			Physics.SetGravity(player, g_DtOrigGravity);
-		} catch (e) {
-		}
-		g_DtZeroGravActive = false;
-	}
+	g_DtZeroGravActive = enabled;
+	Dt_SyncGravity(player);
 }
 
 function Dt_SyncSpeed() {
@@ -191,12 +244,14 @@ function Dt_SyncSpeed() {
 				g_DtSpeedActive = true;
 				g_DtAppliedSpeedMult = mult;
 			} catch (e) {
+				print("[DirectorTools] AddSpeedControl error: " + e);
 			}
 		}
 	} else if (g_DtSpeedActive) {
 		try {
 			DrkInv.RemoveSpeedControl("DirectorToolsSpeed");
 		} catch (e) {
+			print("[DirectorTools] RemoveSpeedControl error: " + e);
 		}
 		g_DtSpeedActive = false;
 		g_DtAppliedSpeedMult = 0.0;
@@ -226,8 +281,7 @@ function Dt_Poll() {
 		}
 		if (Engine.ConfigIsDefined("dt_toggle_noclip")) {
 			Debug.Command("unset", "dt_toggle_noclip");
-			Debug.Command("noclip", "");
-			Dt_Notify("Toggled Noclip");
+			Dt_ToggleBoolVar("dt_noclip", "Noclip");
 		}
 		if (Engine.ConfigIsDefined("dt_toggle_zerograv")) {
 			Debug.Command("unset", "dt_toggle_zerograv");
@@ -241,6 +295,7 @@ function Dt_Poll() {
 		Dt_SyncGodmode(Dt_GetConfigInt("dt_godmode", 0) != 0);
 		Dt_SyncAiDisable(Dt_GetConfigInt("dt_ai_disable", 0) != 0);
 		Dt_SyncAiSleep(Dt_GetConfigInt("dt_ai_sleep", 0) != 0);
+		Dt_SyncNoclip(Dt_GetConfigInt("dt_noclip", 0) != 0);
 		Dt_SyncZeroGrav(Dt_GetConfigInt("dt_zero_grav", 0) != 0);
 		Dt_SyncSpeed();
 	} catch (e) {
@@ -294,6 +349,7 @@ class DirectorTools extends SqRootScript {
 		Dt_SyncGodmode(false);
 		Dt_SyncAiDisable(false);
 		Dt_SyncAiSleep(false);
+		Dt_SyncNoclip(false);
 		Dt_SyncZeroGrav(false);
 		if (g_DtSpeedActive) {
 			try {

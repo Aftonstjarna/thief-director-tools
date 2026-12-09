@@ -7,20 +7,6 @@ if mcm_registry and mcm_registry.register then
             { type = "header", label = "Cheats & Toggles (cam_user.cfg)" },
             {
                 type = "bool",
-                var = "enable_cheats",
-                label = "Enable Cheats",
-                default = 0,
-                desc = "Unlocks Noclip and AI Disable; disables Steam achievements while active.",
-                confirm = {
-                    title = "Enable Cheats?",
-                    message = "Enabling enable_cheats unlocks Noclip and AI Disable, but disables Steam achievements while active.",
-                    confirm_label = "Enable",
-                    cancel_label = "Cancel",
-                    when = "enable"
-                }
-            },
-            {
-                type = "bool",
                 var = "dt_godmode",
                 label = "Godmode",
                 default = 0,
@@ -29,9 +15,9 @@ if mcm_registry and mcm_registry.register then
             {
                 type = "bool",
                 var = "dt_ai_disable",
-                label = "AI Disable (Ignore Player)",
+                label = "AI Disable (Neutral Team)",
                 default = 0,
-                desc = "Keep AIs unaware of the player and clear active awareness (requires Enable Cheats)."
+                desc = "Set player AI_Team to Neutral (0) and clear active AI awareness, attack, and target links."
             },
             {
                 type = "bool",
@@ -42,10 +28,17 @@ if mcm_registry and mcm_registry.register then
             },
             {
                 type = "bool",
+                var = "dt_noclip",
+                label = "Noclip (No Collision + Zero Gravity)",
+                default = 0,
+                desc = "Set player CollisionType to 0 and gravity to 0.0 (restores collision and gravity when disabled)."
+            },
+            {
+                type = "bool",
                 var = "dt_zero_grav",
                 label = "Zero Gravity",
                 default = 0,
-                desc = "Set player gravity to 0.0 via Physics.SetGravity (restores original gravity when disabled)."
+                desc = "Set player gravity to 0.0 via Physics.SetGravity while keeping world collisions."
             },
             {
                 type = "bool",
@@ -86,7 +79,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle AI Disable",
                 command = "set dt_toggle_ai 1",
-                desc = "Toggle AI Disable (requires Enable Cheats)."
+                desc = "Toggle AI Disable (Neutral Team) mid-mission."
             },
             {
                 type = "bind",
@@ -100,7 +93,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle Noclip",
                 command = "set dt_toggle_noclip 1",
-                desc = "Toggle native noclip (requires Enable Cheats)."
+                desc = "Toggle Noclip (no collision + zero gravity) mid-mission."
             },
             {
                 type = "bind",
