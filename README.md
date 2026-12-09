@@ -64,7 +64,7 @@ bind <key> "set dt_toggle_speed 1"     ; Toggle Superspeed
 ## Changelog
 
 ### v1.0.0
-- Initial release: standalone `.kpf` video/sandbox toolkit featuring Godmode (`SlayResult 3` + `MAX_HP`/`HitPoints` 10000 + damage refill), AI Disable (`AI_Team` Neutral + awareness link clearing), AI Sleep toggle (`ai_sleep_all` / `ai_wake_all`), Squirrel Noclip (`CollisionType 0` + zero gravity), Zero Gravity (`Physics.SetGravity`), configurable Superspeed (`100%`–`500%`), optional HUD notices, and built-in Mod Configuration Menu (MCM) registration.
+- Initial release: standalone `.kpf` video/sandbox toolkit featuring Godmode (`SlayResult 3`, `HitPoints` refill, and terminal fall-velocity cap without altering `MAX_HP` or HUD shields/light gem), AI Disable (`AI_Vision` / `AI_Hearing` `0`, `AI_AlertCap` capped to `0`, and awareness/attack/target link clearing with original state restore), AI Sleep toggle (`ai_sleep_all` / `ai_wake_all`), free-flight Noclip (3D camera-directed flight through walls/floors/ceilings with `WASD`/Left Stick, `Space` up, `C`/`Ctrl` down, `Shift` boost), Zero Gravity (`Physics.SetGravity`), configurable Superspeed (`100%`–`500%`), optional HUD toggle notices, and built-in Mod Configuration Menu (MCM) registration with keyboard/mouse and gamepad hotkeys.
 
 ## AI Notice
 
