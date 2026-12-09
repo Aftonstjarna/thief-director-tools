@@ -321,6 +321,14 @@ function Dt_StepNoclip() {
 	}
 	local up = vector(0, 0, 1);
 
+	local curPos = Object.Position(player);
+	local delta = curPos - g_DtNoclipPos;
+	local vel = vector(0, 0, 0);
+	try {
+		vel = Physics.GetVelocity(player);
+	} catch (e) {
+	}
+
 	local move = vector(0, 0, 0);
 	if (g_DtNoclipKeys.fwd) move = move + forward;
 	if (g_DtNoclipKeys.back) move = move - forward;
@@ -329,20 +337,24 @@ function Dt_StepNoclip() {
 	if (g_DtNoclipKeys.up) move = move + up;
 	if (g_DtNoclipKeys.down) move = move - up;
 
-	if (move.Length() <= 0.001) {
-		local curPos = Object.Position(player);
-		local delta = curPos - g_DtNoclipPos;
-		local vel = vector(0, 0, 0);
-		try {
-			vel = Physics.GetVelocity(player);
-		} catch (e) {
-		}
+	if (!g_DtNoclipKeys.fwd && !g_DtNoclipKeys.back && !g_DtNoclipKeys.left && !g_DtNoclipKeys.right) {
 		local inputVec = (vel.Length() > 0.05) ? vel : delta;
 		local horizFwd = vector(cos(yaw), sin(yaw), 0);
 		local fwdAmt = inputVec.x * horizFwd.x + inputVec.y * horizFwd.y;
 		local rightAmt = inputVec.x * right.x + inputVec.y * right.y;
 		if ((fwdAmt * fwdAmt + rightAmt * rightAmt) > 0.0001) {
-			move = (forward * fwdAmt) + (right * rightAmt);
+			local stickDir = (forward * fwdAmt) + (right * rightAmt);
+			move = move + stickDir.GetNormalized();
+		}
+	}
+
+	if (!g_DtNoclipKeys.up && !g_DtNoclipKeys.down) {
+		if (vel.z > 0.5 || delta.z > 0.01) {
+			move = move + up;
+		}
+		local eyeH = Camera.GetPosition().z - curPos.z;
+		if (eyeH < 1.5) {
+			move = move - up;
 		}
 	}
 

@@ -42,7 +42,7 @@ your Saved Games config folder (one per line, space-separated):
 | `dt_godmode <0\|1>` | `0` | Set `SlayResult` to no-effect (`3`), raise `MAX_HP` and `HitPoints` to `10000`, and refill on damage (restores original values when disabled). |
 | `dt_ai_disable <0\|1>` | `0` | Blind and deafen all AIs (`AI_Vision` / `AI_Hearing` `0`), cap `AI_AlertCap` to `0`, and clear active AI awareness links (restores original AI properties when disabled). |
 | `dt_ai_sleep <0\|1>` | `0` | Put all AIs to sleep (`ai_sleep_all`) when `1` and wake them (`ai_wake_all`) when `0`. |
-| `dt_noclip <0\|1>` | `0` | Free-flight noclip through walls, floors, and ceilings in camera direction (`WASD` / Left Stick fly, `Space` up, `C`/`Ctrl` down, `Shift` fast, Mouse / Right Stick look). |
+| `dt_noclip <0\|1>` | `0` | Free-flight noclip through walls, floors, and ceilings in camera direction (`WASD` / Left Stick fly, `Space` / Jump up, `C`/`Ctrl` / Crouch down, `Shift` fast, Mouse / Right Stick look). |
 | `dt_zero_grav <0\|1>` | `0` | Set player gravity to `0.0` via `Physics.SetGravity` while keeping world collisions. |
 | `dt_speed_enabled <0\|1>` | `0` | Apply the Superspeed movement multiplier. |
 | `dt_speed_mult <100..500>` | `200` | Movement speed percentage when Superspeed is active (`200` = `2.0x`). |

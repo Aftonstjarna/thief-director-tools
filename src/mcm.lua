@@ -31,7 +31,7 @@ if mcm_registry and mcm_registry.register then
                 var = "dt_noclip",
                 label = "Noclip (Free Flight)",
                 default = 0,
-                desc = "Fly through walls, floors, and ceilings in camera direction (WASD/Left Stick fly, Space up, C/Ctrl down, Shift fast, Right Stick/Mouse look)."
+                desc = "Fly through walls, floors, and ceilings in camera direction (WASD/Left Stick fly, Space/Jump up, C/Ctrl/Crouch down, Shift fast, Mouse/Right Stick look)."
             },
             {
                 type = "bool",
@@ -93,7 +93,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle Noclip",
                 command = "set dt_toggle_noclip 1",
-                desc = "Toggle Noclip free flight mid-mission (WASD/Left Stick fly, Space up, C/Ctrl down, Shift fast)."
+                desc = "Toggle Noclip free flight mid-mission (WASD/Left Stick fly, Space/Jump up, C/Ctrl/Crouch down, Shift fast)."
             },
             {
                 type = "bind",
@@ -137,7 +137,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "gamepad",
                 label = "Toggle Noclip (Gamepad)",
                 command = "set dt_toggle_noclip 1",
-                desc = "Toggle Noclip free flight mid-mission (Left Stick flies in camera direction, Right Stick looks)."
+                desc = "Toggle Noclip free flight mid-mission (Left Stick flies in camera direction, Jump ascends, Crouch descends, Right Stick looks)."
             },
             {
                 type = "bind",
