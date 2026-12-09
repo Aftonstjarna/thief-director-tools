@@ -31,7 +31,7 @@ if mcm_registry and mcm_registry.register then
                 var = "dt_noclip",
                 label = "Noclip (Free Flight)",
                 default = 0,
-                desc = "Fly through walls, floors, and ceilings in camera direction (WASD fly, Space up, C/Ctrl down, Shift fast)."
+                desc = "Fly through walls, floors, and ceilings in camera direction (WASD/Left Stick fly, Space up, C/Ctrl down, Shift fast, Right Stick/Mouse look)."
             },
             {
                 type = "bool",
@@ -66,7 +66,7 @@ if mcm_registry and mcm_registry.register then
                 desc = "Show brief [Director] messages when toggling tools via hotkeys."
             },
 
-            { type = "header", label = "Hotkeys (user.bnd)" },
+            { type = "header", label = "Hotkeys - Keyboard / Mouse (user.bnd)" },
             {
                 type = "bind",
                 filter = "kbm",
@@ -93,7 +93,7 @@ if mcm_registry and mcm_registry.register then
                 filter = "kbm",
                 label = "Toggle Noclip",
                 command = "set dt_toggle_noclip 1",
-                desc = "Toggle Noclip free flight mid-mission (WASD fly, Space up, C/Ctrl down, Shift fast)."
+                desc = "Toggle Noclip free flight mid-mission (WASD/Left Stick fly, Space up, C/Ctrl down, Shift fast)."
             },
             {
                 type = "bind",
@@ -106,6 +106,50 @@ if mcm_registry and mcm_registry.register then
                 type = "bind",
                 filter = "kbm",
                 label = "Toggle Superspeed",
+                command = "set dt_toggle_speed 1",
+                desc = "Toggle Superspeed multiplier mid-mission."
+            },
+
+            { type = "header", label = "Gamepad Hotkeys (user.bnd)" },
+            {
+                type = "bind",
+                filter = "gamepad",
+                label = "Toggle Godmode (Gamepad)",
+                command = "set dt_toggle_god 1",
+                desc = "Toggle Godmode mid-mission."
+            },
+            {
+                type = "bind",
+                filter = "gamepad",
+                label = "Toggle AI Disable (Gamepad)",
+                command = "set dt_toggle_ai 1",
+                desc = "Toggle AI Disable mid-mission."
+            },
+            {
+                type = "bind",
+                filter = "gamepad",
+                label = "Toggle AI Sleep (Gamepad)",
+                command = "set dt_toggle_sleep 1",
+                desc = "Toggle AI Sleep (ai_sleep_all / ai_wake_all)."
+            },
+            {
+                type = "bind",
+                filter = "gamepad",
+                label = "Toggle Noclip (Gamepad)",
+                command = "set dt_toggle_noclip 1",
+                desc = "Toggle Noclip free flight mid-mission (Left Stick flies in camera direction, Right Stick looks)."
+            },
+            {
+                type = "bind",
+                filter = "gamepad",
+                label = "Toggle Zero Gravity (Gamepad)",
+                command = "set dt_toggle_zerograv 1",
+                desc = "Toggle Zero Gravity mid-mission."
+            },
+            {
+                type = "bind",
+                filter = "gamepad",
+                label = "Toggle Superspeed (Gamepad)",
                 command = "set dt_toggle_speed 1",
                 desc = "Toggle Superspeed multiplier mid-mission."
             }

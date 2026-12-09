@@ -329,6 +329,23 @@ function Dt_StepNoclip() {
 	if (g_DtNoclipKeys.up) move = move + up;
 	if (g_DtNoclipKeys.down) move = move - up;
 
+	if (move.Length() <= 0.001) {
+		local curPos = Object.Position(player);
+		local delta = curPos - g_DtNoclipPos;
+		local vel = vector(0, 0, 0);
+		try {
+			vel = Physics.GetVelocity(player);
+		} catch (e) {
+		}
+		local inputVec = (vel.Length() > 0.05) ? vel : delta;
+		local horizFwd = vector(cos(yaw), sin(yaw), 0);
+		local fwdAmt = inputVec.x * horizFwd.x + inputVec.y * horizFwd.y;
+		local rightAmt = inputVec.x * right.x + inputVec.y * right.y;
+		if ((fwdAmt * fwdAmt + rightAmt * rightAmt) > 0.0001) {
+			move = (forward * fwdAmt) + (right * rightAmt);
+		}
+	}
+
 	if (move.Length() > 0.001) {
 		move = move.GetNormalized();
 		local speed = g_DtNoclipKeys.boost ? 45.0 : 18.0;
