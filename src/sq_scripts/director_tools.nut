@@ -58,6 +58,33 @@ function Dt_Notify(msg) {
 	}
 }
 
+function Dt_GetVelocity(obj) {
+	try {
+		if (Property.Possessed(obj, "PhysState")) {
+			return Property.Get(obj, "PhysState", "Velocity");
+		}
+	} catch (e) {
+	}
+	return vector(0, 0, 0);
+}
+
+function Dt_SetVelocity(obj, v) {
+	try {
+		Property.Set(obj, "PhysState", "Velocity", v);
+	} catch (e) {
+	}
+}
+
+function Dt_GetControlVelocity(obj) {
+	try {
+		if (Property.Possessed(obj, "PhysControl")) {
+			return Property.Get(obj, "PhysControl", "Velocity");
+		}
+	} catch (e) {
+	}
+	return vector(0, 0, 0);
+}
+
 function Dt_SyncGodmode(enabled) {
 	local player = Object.Named("Player");
 	if (player == 0) {
@@ -83,12 +110,9 @@ function Dt_SyncGodmode(enabled) {
 				Property.Set(player, "HitPoints", "", g_DtOrigMaxHP);
 			}
 			if (!g_DtNoclipActive) {
-				try {
-					local vel = Physics.GetVelocity(player);
-					if (vel.z < -22.0) {
-						Physics.SetVelocity(player, vector(vel.x, vel.y, -22.0));
-					}
-				} catch (e) {
+				local vel = Dt_GetVelocity(player);
+				if (vel.z < -22.0) {
+					Dt_SetVelocity(player, vector(vel.x, vel.y, -22.0));
 				}
 			}
 		} else if (g_DtGodActive) {
@@ -282,10 +306,7 @@ function Dt_SyncNoclip(enabled) {
 				g_DtNoclipPos = Object.Position(player);
 				g_DtNoclipLastTime = Engine.SimTime();
 				Dt_ResetNoclipKeys();
-				try {
-					Physics.SetVelocity(player, vector(0, 0, 0));
-				} catch (e) {
-				}
+				Dt_SetVelocity(player, vector(0, 0, 0));
 			}
 		} else if (g_DtNoclipActive) {
 			g_DtNoclipActive = false;
@@ -328,11 +349,8 @@ function Dt_StepNoclip() {
 
 	local curPos = Object.Position(player);
 	local delta = curPos - g_DtNoclipPos;
-	local vel = vector(0, 0, 0);
-	try {
-		vel = Physics.GetVelocity(player);
-	} catch (e) {
-	}
+	local vel = Dt_GetVelocity(player);
+	local ctrlVel = Dt_GetControlVelocity(player);
 
 	local move = vector(0, 0, 0);
 	if (g_DtNoclipKeys.fwd) move = move + forward;
@@ -343,7 +361,7 @@ function Dt_StepNoclip() {
 	if (g_DtNoclipKeys.down) move = move - up;
 
 	if (!g_DtNoclipKeys.fwd && !g_DtNoclipKeys.back && !g_DtNoclipKeys.left && !g_DtNoclipKeys.right) {
-		local inputVec = (vel.Length() > 0.05) ? vel : delta;
+		local inputVec = (ctrlVel.Length() > 0.05) ? ctrlVel : ((vel.Length() > 0.05) ? vel : delta);
 		local horizFwd = vector(cos(yaw), sin(yaw), 0);
 		local fwdAmt = inputVec.x * horizFwd.x + inputVec.y * horizFwd.y;
 		local rightAmt = inputVec.x * right.x + inputVec.y * right.y;
@@ -373,10 +391,7 @@ function Dt_StepNoclip() {
 	}
 
 	Object.Teleport(player, g_DtNoclipPos, Object.Facing(player));
-	try {
-		Physics.SetVelocity(player, vector(0, 0, 0));
-	} catch (e) {
-	}
+	Dt_SetVelocity(player, vector(0, 0, 0));
 }
 
 function Dt_SyncZeroGrav(enabled) {
