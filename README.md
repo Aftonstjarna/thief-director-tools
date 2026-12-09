@@ -39,7 +39,7 @@ your Saved Games config folder (one per line, space-separated):
 
 | Setting | Default | Description |
 |---|---|---|
-| `dt_godmode <0\|1>` | `0` | Set `SlayResult` to no-effect (`3`), raise `MAX_HP` and `HitPoints` to `10000`, and refill on damage (restores original values when disabled). |
+| `dt_godmode <0\|1>` | `0` | Prevent death (`SlayResult` no-effect `3`) and keep `HitPoints` topped up to full without altering `MAX_HP` (restores original values when disabled). |
 | `dt_ai_disable <0\|1>` | `0` | Blind and deafen all AIs (`AI_Vision` / `AI_Hearing` `0`), cap `AI_AlertCap` to `0`, and clear active AI awareness links (restores original AI properties when disabled). |
 | `dt_ai_sleep <0\|1>` | `0` | Put all AIs to sleep (`ai_sleep_all`) when `1` and wake them (`ai_wake_all`) when `0`. |
 | `dt_noclip <0\|1>` | `0` | Free-flight noclip through walls, floors, and ceilings in camera direction (`WASD` / Left Stick fly, `Space` / Jump up, `C`/`Ctrl` / Crouch down, `Shift` fast, Mouse / Right Stick look). |

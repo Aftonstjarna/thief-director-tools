@@ -79,11 +79,8 @@ function Dt_SyncGodmode(enabled) {
 			if (!Property.Possessed(player, "SlayResult") || Property.Get(player, "SlayResult") != 3) {
 				Property.Set(player, "SlayResult", "", 3);
 			}
-			if (!Property.Possessed(player, "MAX_HP") || Property.Get(player, "MAX_HP") < 10000) {
-				Property.Set(player, "MAX_HP", "", 10000);
-			}
-			if (!Property.Possessed(player, "HitPoints") || Property.Get(player, "HitPoints") < 10000) {
-				Property.Set(player, "HitPoints", "", 10000);
+			if (!Property.Possessed(player, "HitPoints") || Property.Get(player, "HitPoints") < g_DtOrigMaxHP) {
+				Property.Set(player, "HitPoints", "", g_DtOrigMaxHP);
 			}
 		} else if (g_DtGodActive) {
 			if (g_DtHadSlayResult) {
@@ -91,7 +88,6 @@ function Dt_SyncGodmode(enabled) {
 			} else if (Property.Possessed(player, "SlayResult")) {
 				Property.Remove(player, "SlayResult");
 			}
-			Property.Set(player, "MAX_HP", "", g_DtOrigMaxHP);
 			Property.Set(player, "HitPoints", "", g_DtOrigHP);
 			g_DtGodActive = false;
 		}

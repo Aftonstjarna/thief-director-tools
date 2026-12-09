@@ -10,7 +10,7 @@ if mcm_registry and mcm_registry.register then
                 var = "dt_godmode",
                 label = "Godmode",
                 default = 0,
-                desc = "Set SlayResult to no-effect, raise MAX_HP and HitPoints to 10000, and refill on damage."
+                desc = "Prevent death (SlayResult no-effect) and keep HitPoints topped up to full without altering MAX_HP."
             },
             {
                 type = "bool",
