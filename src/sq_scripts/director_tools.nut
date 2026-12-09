@@ -105,7 +105,12 @@ function Dt_ClearPlayerAwareness(player) {
 	foreach (lt in linkTypes) {
 		try {
 			foreach (l in Link.GetAll(lt, 0, player)) {
-				local ai = LinkDest(l) == player ? LinkSource(l) : LinkDest(l);
+				local ai = 0;
+				try {
+					local linkObj = sLink(l);
+					ai = (linkObj.dest == player) ? linkObj.source : linkObj.dest;
+				} catch (e) {
+				}
 				if (ai != 0) {
 					try {
 						AI.ClearAlertness(ai);
@@ -132,37 +137,40 @@ function Dt_SyncAiDisable(enabled) {
 		if (enabled) {
 			if (!g_DtAiDisabled) {
 				g_DtDisabledAIs = {};
-				local aiArch = Object.Named("AI");
-				if (aiArch != 0) {
-					for (local id = 1; id <= 4096; id++) {
-						if (!Object.Exists(id) || id == player || !Object.InheritsFrom(id, aiArch)) {
-							continue;
-						}
-						try {
-							local hadVision = Property.Possessed(id, "AI_Vision");
-							local hadHearing = Property.Possessed(id, "AI_Hearing");
-							local hadCap = Property.Possessed(id, "AI_AlertCap");
-							g_DtDisabledAIs[id] <- {
-								hadVision = hadVision,
-								origVision = hadVision ? Property.Get(id, "AI_Vision") : 3,
-								hadHearing = hadHearing,
-								origHearing = hadHearing ? Property.Get(id, "AI_Hearing") : 3,
-								hadCap = hadCap,
-								origMax = hadCap ? Property.Get(id, "AI_AlertCap", "Max level") : 3,
-								origMin = hadCap ? Property.Get(id, "AI_AlertCap", "Min level") : 0,
-								origRelax = hadCap ? Property.Get(id, "AI_AlertCap", "Min relax after peak") : 0
-							};
-							Property.Set(id, "AI_Vision", "", 0);
-							Property.Set(id, "AI_Hearing", "", 0);
-							Property.Set(id, "AI_AlertCap", "Max level", 0);
-							Property.Set(id, "AI_AlertCap", "Min level", 0);
-							Property.Set(id, "AI_AlertCap", "Min relax after peak", 0);
-							AI.ClearAlertness(id);
-						} catch (e) {
-							print("[DirectorTools] AI Disable obj " + id + " error: " + e);
-						}
+				local creatureArch = Object.Named("Creature");
+				for (local id = 1; id <= 4096; id++) {
+					if (!Object.Exists(id) || id == player) {
+						continue;
+					}
+					local isAi = Property.Possessed(id, "AI") || Property.Possessed(id, "AI_Team") || (creatureArch != 0 && Object.InheritsFrom(id, creatureArch));
+					if (!isAi) {
+						continue;
+					}
+					try {
+						local hadVision = Property.Possessed(id, "AI_Vision");
+						local hadHearing = Property.Possessed(id, "AI_Hearing");
+						local hadCap = Property.Possessed(id, "AI_AlertCap");
+						g_DtDisabledAIs[id] <- {
+							hadVision = hadVision,
+							origVision = hadVision ? Property.Get(id, "AI_Vision") : 3,
+							hadHearing = hadHearing,
+							origHearing = hadHearing ? Property.Get(id, "AI_Hearing") : 3,
+							hadCap = hadCap,
+							origMax = hadCap ? Property.Get(id, "AI_AlertCap", "Max level") : 3,
+							origMin = hadCap ? Property.Get(id, "AI_AlertCap", "Min level") : 0,
+							origRelax = hadCap ? Property.Get(id, "AI_AlertCap", "Min relax after peak") : 0
+						};
+						Property.Set(id, "AI_Vision", "", 0);
+						Property.Set(id, "AI_Hearing", "", 0);
+						Property.Set(id, "AI_AlertCap", "Max level", 0);
+						Property.Set(id, "AI_AlertCap", "Min level", 0);
+						Property.Set(id, "AI_AlertCap", "Min relax after peak", 0);
+						AI.ClearAlertness(id);
+					} catch (e) {
+						print("[DirectorTools] AI Disable obj " + id + " error: " + e);
 					}
 				}
+				print("[DirectorTools] AI Disable: suppressed " + g_DtDisabledAIs.len() + " AIs");
 				g_DtAiDisabled = true;
 			}
 			Dt_ClearPlayerAwareness(player);
@@ -502,27 +510,27 @@ class DirectorToolsOverlay extends IDarkOverlayHandler {
 		}
 		local isDown = (keycode & KB_FLAG_DOWN) != 0;
 		local code = keycode & ~KB_FLAG_DOWN;
-		if (ch == 'w' || ch == 'W' || code == 17) {
-			g_DtNoclipKeys.fwd = isDown;
-			return true;
-		}
-		if (ch == 's' || ch == 'S' || code == 31) {
-			g_DtNoclipKeys.back = isDown;
-			return true;
-		}
-		if (ch == 'a' || ch == 'A' || code == 30) {
-			g_DtNoclipKeys.left = isDown;
-			return true;
-		}
-		if (ch == 'd' || ch == 'D' || code == 32) {
-			g_DtNoclipKeys.right = isDown;
-			return true;
-		}
-		if (ch == ' ' || code == 57) {
+		if (ch == ' ' || ch == 32) {
 			g_DtNoclipKeys.up = isDown;
 			return true;
 		}
-		if (ch == 'c' || ch == 'C' || code == 46 || code == 29 || code == 157) {
+		if (ch == 'w' || ch == 'W') {
+			g_DtNoclipKeys.fwd = isDown;
+			return true;
+		}
+		if (ch == 's' || ch == 'S') {
+			g_DtNoclipKeys.back = isDown;
+			return true;
+		}
+		if (ch == 'a' || ch == 'A') {
+			g_DtNoclipKeys.left = isDown;
+			return true;
+		}
+		if (ch == 'd' || ch == 'D') {
+			g_DtNoclipKeys.right = isDown;
+			return true;
+		}
+		if (ch == 'c' || ch == 'C' || code == 29 || code == 157) {
 			g_DtNoclipKeys.down = isDown;
 			return true;
 		}
