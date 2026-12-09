@@ -82,6 +82,15 @@ function Dt_SyncGodmode(enabled) {
 			if (!Property.Possessed(player, "HitPoints") || Property.Get(player, "HitPoints") < g_DtOrigMaxHP) {
 				Property.Set(player, "HitPoints", "", g_DtOrigMaxHP);
 			}
+			if (!g_DtNoclipActive) {
+				try {
+					local vel = Physics.GetVelocity(player);
+					if (vel.z < -22.0) {
+						Physics.SetVelocity(player, vector(vel.x, vel.y, -22.0));
+					}
+				} catch (e) {
+				}
+			}
 		} else if (g_DtGodActive) {
 			if (g_DtHadSlayResult) {
 				Property.Set(player, "SlayResult", "", g_DtOrigSlayResult);
