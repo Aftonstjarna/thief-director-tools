@@ -64,6 +64,10 @@ bind <key> "set dt_toggle_speed 1"     ; Toggle Superspeed
 
 ## Changelog
 
+### v1.0.1
+- Reduced idle HUD polling overhead during gameplay.
+- Packaged release downloads as a root-extract `.zip` archive (`mods/ae_dt.kpf`).
+
 ### v1.0.0
 - Initial release: standalone `.kpf` video/sandbox toolkit with Godmode, AI Disable, AI Sleep (toggle), free-flight Noclip, Zero Gravity, configurable Superspeed (`100%`–`500%`), optional HUD toggle notices, and built-in Mod Configuration Menu (MCM) support with keyboard/mouse and gamepad hotkeys.
 
