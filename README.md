@@ -8,9 +8,10 @@ All options default to **Off** and only take effect while enabled.
 
 ## Installation
 
-1. Open your *Thief: The Dark Project Remastered* install folder
+1. Open your *Thief: The Dark Project Remastered* install folder (`$GAME_DIR`)
    (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Copy `ae_dt.kpf` into the `mods/` folder.
+2. Extract `ae_dt-<version>.zip` directly into `$GAME_DIR/` so
+   `mods/ae_dt.kpf` goes into `$GAME_DIR/mods/`.
 3. Launch the game, open **Extras** → **Mods**, enable **Director Tools**, and
    click **Apply**.
    *(Alternatively, add `kpf:/mods/ae_dt` to `mod_path` in `cam_user.cfg`.)*
