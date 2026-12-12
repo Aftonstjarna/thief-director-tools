@@ -11,6 +11,7 @@ if ("g_DtOverlayHandler" in getroottable() && g_DtOverlayHandler != null) {
 }
 
 g_DtPollTimer <- null;
+g_DtLastPollTime <- -1;
 g_DtGodActive <- false;
 g_DtOrigMaxHP <- 16;
 g_DtOrigHP <- 16;
@@ -442,6 +443,10 @@ function Dt_ToggleBoolVar(cfgVar, label) {
 
 function Dt_Poll() {
 	try {
+		g_DtLastPollTime = Engine.SimTime();
+	} catch (e) {
+	}
+	try {
 		if (Engine.ConfigIsDefined("dt_toggle_god")) {
 			Debug.Command("unset", "dt_toggle_god");
 			Dt_ToggleBoolVar("dt_godmode", "Godmode");
@@ -547,7 +552,15 @@ class DirectorTools extends SqRootScript {
 
 class DirectorToolsOverlay extends IDarkOverlayHandler {
 	function DrawHUD() {
-		Dt_Poll();
+		local simTime = 0;
+		try {
+			simTime = Engine.SimTime();
+		} catch (e) {
+			simTime = 0;
+		}
+		if (g_DtLastPollTime < 0 || simTime < g_DtLastPollTime || simTime - g_DtLastPollTime >= 100) {
+			Dt_Poll();
+		}
 		if (g_DtNoclipActive) {
 			Dt_StepNoclip();
 		}
