@@ -64,6 +64,10 @@ bind <key> "set dt_toggle_speed 1"     ; Toggle Superspeed
 
 ## Changelog
 
+### v1.0.2
+- Fixed `AI Disable` leaving enemies permanently blind, deaf, or alert-capped when a save occurred while `AI Disable` was active or after toggling it off on *Thief II* worker bots.
+- Automatically suspends active Director Tools toggles during quicksaves and autosaves and re-applies them immediately afterward so temporary sandbox/capture states are not baked into save files.
+
 ### v1.0.1
 - Reduced idle HUD polling overhead during gameplay.
 - Packaged release downloads as a root-extract `.zip` archive (`mods/ae_dt.kpf`).
