@@ -10,3 +10,21 @@ CreateArch "MetaProperty" "M-DirectorTools"
 }
 
 +MetaProp "Avatar" "M-DirectorTools"
+
+CreateArch "MetaProperty" "M-DtAiDisabled"
+{
+	+ObjProp "AI_Vision"
+	{
+		"" "Null"
+	}
+	+ObjProp "AI_Hearing"
+	{
+		"" "Null"
+	}
+	+ObjProp "AI_AlertCap"
+	{
+		"Max level" "(0) None"
+		"Min level" "(0) None"
+		"Min relax after peak" "(0) None"
+	}
+}

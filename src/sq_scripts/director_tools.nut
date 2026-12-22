@@ -18,7 +18,8 @@ g_DtOrigHP <- 16;
 g_DtOrigSlayResult <- 0;
 g_DtHadSlayResult <- false;
 g_DtAiDisabled <- false;
-g_DtDisabledAIs <- {};
+g_DtAiCleanupDone <- false;
+g_DtSuspendedForSave <- false;
 g_DtAiSleepActive <- false;
 g_DtNoclipActive <- false;
 g_DtNoclipPos <- vector(0, 0, 0);
@@ -158,6 +159,32 @@ function Dt_ClearPlayerAwareness(player) {
 	}
 }
 
+function Dt_EnsureAiDisabledMetaProp() {
+	local mp = Object.Named("M-DtAiDisabled");
+	if (mp == 0 || !Object.Exists(mp)) {
+		return 0;
+	}
+	try {
+		if (!Property.Possessed(mp, "AI_Vision") || Property.Get(mp, "AI_Vision") != 0) {
+			Property.Set(mp, "AI_Vision", "", 0);
+		}
+		if (!Property.Possessed(mp, "AI_Hearing") || Property.Get(mp, "AI_Hearing") != 0) {
+			Property.Set(mp, "AI_Hearing", "", 0);
+		}
+		if (!Property.Possessed(mp, "AI_AlertCap") ||
+			Property.Get(mp, "AI_AlertCap", "Max level") != 0 ||
+			Property.Get(mp, "AI_AlertCap", "Min level") != 0 ||
+			Property.Get(mp, "AI_AlertCap", "Min relax after peak") != 0) {
+			Property.Set(mp, "AI_AlertCap", "Max level", 0);
+			Property.Set(mp, "AI_AlertCap", "Min level", 0);
+			Property.Set(mp, "AI_AlertCap", "Min relax after peak", 0);
+		}
+	} catch (e) {
+		print("[DirectorTools] EnsureAiDisabledMetaProp error: " + e);
+	}
+	return mp;
+}
+
 function Dt_SyncAiDisable(enabled) {
 	local player = Object.Named("Player");
 	if (player == 0 || !Object.Exists(player)) {
@@ -166,7 +193,8 @@ function Dt_SyncAiDisable(enabled) {
 	try {
 		if (enabled) {
 			if (!g_DtAiDisabled) {
-				g_DtDisabledAIs = {};
+				local mp = Dt_EnsureAiDisabledMetaProp();
+				local count = 0;
 				local creatureArch = Object.Named("Creature");
 				for (local id = 1; id <= 4096; id++) {
 					if (!Object.Exists(id) || id == player) {
@@ -177,62 +205,42 @@ function Dt_SyncAiDisable(enabled) {
 						continue;
 					}
 					try {
-						local hadVision = Property.Possessed(id, "AI_Vision");
-						local hadHearing = Property.Possessed(id, "AI_Hearing");
-						local hadCap = Property.Possessed(id, "AI_AlertCap");
-						g_DtDisabledAIs[id] <- {
-							hadVision = hadVision,
-							origVision = hadVision ? Property.Get(id, "AI_Vision") : 3,
-							hadHearing = hadHearing,
-							origHearing = hadHearing ? Property.Get(id, "AI_Hearing") : 3,
-							hadCap = hadCap,
-							origMax = hadCap ? Property.Get(id, "AI_AlertCap", "Max level") : 3,
-							origMin = hadCap ? Property.Get(id, "AI_AlertCap", "Min level") : 0,
-							origRelax = hadCap ? Property.Get(id, "AI_AlertCap", "Min relax after peak") : 0
-						};
-						Property.Set(id, "AI_Vision", "", 0);
-						Property.Set(id, "AI_Hearing", "", 0);
-						Property.Set(id, "AI_AlertCap", "Max level", 0);
-						Property.Set(id, "AI_AlertCap", "Min level", 0);
-						Property.Set(id, "AI_AlertCap", "Min relax after peak", 0);
+						if (mp != 0 && !Object.HasMetaProperty(id, mp)) {
+							Object.AddMetaProperty(id, mp);
+						}
 						AI.ClearAlertness(id);
+						count++;
 					} catch (e) {
 						print("[DirectorTools] AI Disable obj " + id + " error: " + e);
 					}
 				}
-				print("[DirectorTools] AI Disable: suppressed " + g_DtDisabledAIs.len() + " AIs");
+				try {
+					Debug.Command("ai_forget_player", "");
+				} catch (e) {
+				}
+				print("[DirectorTools] AI Disable: suppressed " + count + " AIs");
 				g_DtAiDisabled = true;
+				g_DtAiCleanupDone = false;
 			}
 			Dt_ClearPlayerAwareness(player);
-		} else if (g_DtAiDisabled) {
-			foreach (id, saved in g_DtDisabledAIs) {
-				if (!Object.Exists(id)) {
-					continue;
-				}
-				try {
-					if (saved.hadVision) {
-						Property.Set(id, "AI_Vision", "", saved.origVision);
-					} else if (Property.Possessed(id, "AI_Vision")) {
-						Property.Remove(id, "AI_Vision");
+		} else if (g_DtAiDisabled || !g_DtAiCleanupDone) {
+			local mp = Object.Named("M-DtAiDisabled");
+			if (mp != 0 && Object.Exists(mp)) {
+				for (local id = 1; id <= 4096; id++) {
+					if (!Object.Exists(id)) {
+						continue;
 					}
-					if (saved.hadHearing) {
-						Property.Set(id, "AI_Hearing", "", saved.origHearing);
-					} else if (Property.Possessed(id, "AI_Hearing")) {
-						Property.Remove(id, "AI_Hearing");
+					try {
+						while (Object.HasMetaProperty(id, mp)) {
+							Object.RemoveMetaProperty(id, mp);
+						}
+					} catch (e) {
+						print("[DirectorTools] AI Restore obj " + id + " error: " + e);
 					}
-					if (saved.hadCap) {
-						Property.Set(id, "AI_AlertCap", "Max level", saved.origMax);
-						Property.Set(id, "AI_AlertCap", "Min level", saved.origMin);
-						Property.Set(id, "AI_AlertCap", "Min relax after peak", saved.origRelax);
-					} else if (Property.Possessed(id, "AI_AlertCap")) {
-						Property.Remove(id, "AI_AlertCap");
-					}
-				} catch (e) {
-					print("[DirectorTools] AI Restore obj " + id + " error: " + e);
 				}
 			}
-			g_DtDisabledAIs = {};
 			g_DtAiDisabled = false;
+			g_DtAiCleanupDone = true;
 		}
 	} catch (e) {
 		print("[DirectorTools] AI Disable error: " + e);
@@ -483,6 +491,22 @@ function Dt_Poll() {
 	}
 }
 
+function Dt_SuspendAllForCleanup() {
+	Dt_SyncGodmode(false);
+	Dt_SyncAiDisable(false);
+	Dt_SyncAiSleep(false);
+	Dt_SyncNoclip(false);
+	Dt_SyncZeroGrav(false);
+	if (g_DtSpeedActive) {
+		try {
+			DrkInv.RemoveSpeedControl("DirectorToolsSpeed");
+		} catch (e) {
+		}
+		g_DtSpeedActive = false;
+		g_DtAppliedSpeedMult = 0.0;
+	}
+}
+
 class DirectorTools extends SqRootScript {
 	function ArmPollTimer() {
 		if (self != Object.Named("Player")) {
@@ -504,9 +528,37 @@ class DirectorTools extends SqRootScript {
 
 	function OnSim() {
 		if (message().starting) {
+			g_DtSuspendedForSave = false;
+			g_DtAiCleanupDone = false;
 			ArmPollTimer();
 			Dt_Poll();
 		}
+	}
+
+	function OnDatabaseSave() {
+		if (self != Object.Named("Player")) {
+			return;
+		}
+		g_DtSuspendedForSave = true;
+		Dt_SuspendAllForCleanup();
+	}
+
+	function OnDatabasePostSave() {
+		if (self != Object.Named("Player")) {
+			return;
+		}
+		g_DtSuspendedForSave = false;
+		Dt_Poll();
+	}
+
+	function OnDatabasePostLoad() {
+		if (self != Object.Named("Player")) {
+			return;
+		}
+		g_DtSuspendedForSave = false;
+		g_DtAiCleanupDone = false;
+		ArmPollTimer();
+		Dt_Poll();
 	}
 
 	function OnDamage() {
@@ -526,25 +578,15 @@ class DirectorTools extends SqRootScript {
 			}
 			g_DtPollTimer = null;
 		}
-		Dt_SyncGodmode(false);
-		Dt_SyncAiDisable(false);
-		Dt_SyncAiSleep(false);
-		Dt_SyncNoclip(false);
-		Dt_SyncZeroGrav(false);
-		if (g_DtSpeedActive) {
-			try {
-				DrkInv.RemoveSpeedControl("DirectorToolsSpeed");
-			} catch (e) {
-			}
-			g_DtSpeedActive = false;
-			g_DtAppliedSpeedMult = 0.0;
-		}
+		Dt_SuspendAllForCleanup();
 	}
 
 	function OnTimer() {
 		if (message().name == "DtPoll") {
 			g_DtPollTimer = null;
-			Dt_Poll();
+			if (!g_DtSuspendedForSave) {
+				Dt_Poll();
+			}
 			ArmPollTimer();
 		}
 	}
@@ -552,6 +594,9 @@ class DirectorTools extends SqRootScript {
 
 class DirectorToolsOverlay extends IDarkOverlayHandler {
 	function DrawHUD() {
+		if (g_DtSuspendedForSave) {
+			return;
+		}
 		local simTime = 0;
 		try {
 			simTime = Engine.SimTime();
